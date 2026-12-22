@@ -61,6 +61,7 @@ export function UserForm({ onCancel, onSubmit }: Props) {
         <option value="superadmin">Superadministrador</option>
         <option value="document_manager">Gestor de Documentos</option>
         <option value="content_manager">Gestor de Contenido</option>
+        <option value="afiliados_manager">Gestor de Afiliados</option>
       </SelectField>
       <div className="flex justify-end gap-2 pt-1">
         <Button type="button" variant="outline" size="sm" onClick={onCancel}>

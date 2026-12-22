@@ -1,0 +1,56 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import AfiliadosTable from '@/components/afiliados/AfiliadosTable.tsx';
+import { requireResource } from '@/lib/auth/session';
+import { tieneRecurso, RECURSOS } from '@/server/salud/http';
+import { listAfiliadosPaged, getResumen } from '@/server/repositories/afiliadoRepository';
+import { getCatalogos } from '@/server/repositories/parametroSaludRepository';
+import { afiliadoListSchema } from '@/lib/validations/afiliado';
+import { TIPOS_CATALOGO_AFILIADO } from '@/lib/dto/afiliado';
+
+export const prerender = false;
+await requireResource(Astro, RECURSOS.afiliados);
+
+const params = afiliadoListSchema.parse(Object.fromEntries(Astro.url.searchParams));
+const [initial, catalogos, resumen, puedeImportar] = await Promise.all([
+  listAfiliadosPaged(params),
+  getCatalogos(TIPOS_CATALOGO_AFILIADO),
+  getResumen(),
+  tieneRecurso(Astro, RECURSOS.importar),
+]);
+const total = resumen.reduce((s, r) => s + r.conDerechos + r.sinDerechos, 0);
+const con = resumen.reduce((s, r) => s + r.conDerechos, 0);
+const vencidos = resumen.filter((r) => r.estadoAfiliacion === 'ACTIVO').reduce((s, r) => s + r.sinDerechos, 0);
+const n = (x: number) => x.toLocaleString('es-CO');
+---
+
+<AdminLayout title="Afiliados">
+  <p class="mb-4 text-sm text-slate-500">
+    Base de afiliados de <strong>Ferrocarriles</strong> y <strong>Puertos</strong>. Busca por cédula (también trae a los
+    beneficiarios del cotizante) o por nombre. Usa <strong>Carga masiva</strong> para actualizar la base con el Excel del mes.
+    <a href="/admin/afiliados/novedades" class="font-medium text-sky-700 hover:underline">Ver todas las novedades →</a>
+  </p>
+
+  <div class="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+      <div class="text-xs text-slate-500">Afiliados</div><div class="text-2xl font-semibold text-slate-900">{n(total)}</div>
+    </div>
+    <a href="?derechos=si" class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm hover:border-emerald-300">
+      <div class="text-xs text-slate-500">Con derechos</div><div class="text-2xl font-semibold text-emerald-700">{n(con)}</div>
+    </a>
+    <a href="?derechos=no" class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm hover:border-red-300">
+      <div class="text-xs text-slate-500">Sin derechos</div><div class="text-2xl font-semibold text-red-700">{n(total - con)}</div>
+    </a>
+    <a href="?estado=ACTIVO&derechos=no" class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm hover:border-amber-300">
+      <div class="text-xs text-slate-500">Activos con fecha vencida</div><div class="text-2xl font-semibold text-amber-700">{n(vencidos)}</div>
+    </a>
+  </div>
+
+  <AfiliadosTable
+    client:load
+    initial={initial}
+    initialParams={params}
+    catalogos={catalogos}
+    puedeImportar={puedeImportar}
+  />
+</AdminLayout>

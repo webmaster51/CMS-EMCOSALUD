@@ -1,0 +1,26 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import NovedadesTable from '@/components/afiliados/NovedadesTable.tsx';
+import { requireResource } from '@/lib/auth/session';
+import { RECURSOS } from '@/server/salud/http';
+import { listNovedadesPaged } from '@/server/repositories/novedadRepository';
+import { getCatalogos } from '@/server/repositories/parametroSaludRepository';
+import { novedadListSchema } from '@/lib/validations/afiliado';
+
+export const prerender = false;
+await requireResource(Astro, RECURSOS.afiliados);
+
+const params = novedadListSchema.parse(Object.fromEntries(Astro.url.searchParams));
+const [initial, catalogos] = await Promise.all([
+  listNovedadesPaged(params),
+  getCatalogos(['TIPO_NOVEDAD', 'ESTADO_NOVEDAD']),
+]);
+---
+
+<AdminLayout title="Novedades de afiliados">
+  <p class="mb-4 text-sm text-slate-500">
+    Ingresos, retiros, traslados y demás novedades de todos los afiliados. Para registrar una novedad abre la ficha del afiliado.
+    <a href="/admin/afiliados" class="font-medium text-sky-700 hover:underline">← Afiliados</a>
+  </p>
+  <NovedadesTable client:load initial={initial} initialParams={params} catalogos={catalogos} />
+</AdminLayout>

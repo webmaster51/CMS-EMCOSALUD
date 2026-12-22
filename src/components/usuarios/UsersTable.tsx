@@ -12,6 +12,7 @@ import { UserForm } from './UserForm';
 import type { UserDTO } from '@/lib/dto/user';
 import type { PagedDTO } from '@/lib/dto/portal';
 import type { UserCreateInput } from '@/lib/validations/user';
+import { afiliados_manager } from '@/lib/auth/access';
 
 interface Props {
   initial: PagedDTO<UserDTO>;
@@ -27,6 +28,7 @@ const ROLE_LABEL = {
   editor: 'Editor',
   document_manager: 'Gestor de Documentos',
   content_manager: 'Gestor de Contenido',
+  afiliados_manager: 'Gestor de Afiliados',
 } as const;
 
 // Definimos el tipo de rol basado en las claves del objeto anterior
@@ -238,6 +240,7 @@ export default function UsersTable({ initial, currentUserId }: Props) {
             {/* 3. Añadimos las opciones visuales para edición */}
             <option value="document_manager">Gestor de Documentos</option>
             <option value="content_manager">Gestor de Contenido</option>
+            <option value="afiliados_manager">Gestor de Afiliados</option>
           </SelectField>
           <SelectField
             label="Estado"

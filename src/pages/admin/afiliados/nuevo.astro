@@ -1,0 +1,18 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import AfiliadoForm from '@/components/afiliados/AfiliadoForm.tsx';
+import { requireResource } from '@/lib/auth/session';
+import { RECURSOS } from '@/server/salud/http';
+import { getCatalogos } from '@/server/repositories/parametroSaludRepository';
+import { TIPOS_CATALOGO_AFILIADO } from '@/lib/dto/afiliado';
+
+export const prerender = false;
+await requireResource(Astro, RECURSOS.afiliados);
+
+const catalogos = await getCatalogos(TIPOS_CATALOGO_AFILIADO);
+---
+
+<AdminLayout title="Nuevo afiliado">
+  <p class="mb-4 text-sm"><a href="/admin/afiliados" class="text-sky-700 hover:underline">← Afiliados</a></p>
+  <AfiliadoForm client:load catalogos={catalogos} />
+</AdminLayout>

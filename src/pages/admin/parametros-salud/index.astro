@@ -1,0 +1,21 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import ParametrosManager from '@/components/afiliados/ParametrosManager.tsx';
+import { requireResource } from '@/lib/auth/session';
+import { RECURSOS } from '@/server/salud/http';
+import { listTipos } from '@/server/repositories/parametroSaludRepository';
+
+export const prerender = false;
+await requireResource(Astro, RECURSOS.parametros);
+
+const tipos = await listTipos();
+const tipoInicial = Astro.url.searchParams.get('tipo')?.toUpperCase() ?? undefined;
+---
+
+<AdminLayout title="Parámetros de afiliados">
+  <p class="mb-4 text-sm text-slate-500">
+    Catálogos de la base de afiliados. Las reglas de negocio viven en la <strong>metadata</strong> de cada valor:
+    <code>otorga_derechos</code> en Estado de afiliación, <code>estado_resultante</code> en Tipo de novedad.
+  </p>
+  <ParametrosManager client:load tiposIniciales={tipos} tipoInicial={tipoInicial} />
+</AdminLayout>

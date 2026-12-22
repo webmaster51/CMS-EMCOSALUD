@@ -27,5 +27,6 @@ export const superadmin = ac.newRole({
 export const editor = ac.newRole({});
 export const document_manager = ac.newRole({});
 export const content_manager = ac.newRole({});
+export const afiliados_manager = ac.newRole({});
 
-export const roles = { superadmin, editor, document_manager, content_manager };
+export const roles = { superadmin, editor, document_manager, content_manager, afiliados_manager };

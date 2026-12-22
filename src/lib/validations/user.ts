@@ -6,7 +6,8 @@ export const userRoleSchema = z.enum([
   'superadmin', 
   'editor', 
   'document_manager', // o 'gestor_documentos'
-  'content_manager'   // o 'gestor_contenido'
+  'content_manager',   // o 'gestor_contenido'
+  'afiliados_manager'
 ]);
 
 export const userCreateSchema = z.object({

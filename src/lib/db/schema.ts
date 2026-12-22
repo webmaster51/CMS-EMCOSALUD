@@ -41,7 +41,8 @@ export const userRole = pgEnum('user_role', [
   'superadmin', 
   'editor', 
   'document_manager', 
-  'content_manager'
+  'content_manager',
+  'afiliados_manager',
 ]);
 export const userStatus = pgEnum('user_status', ['active', 'suspended']);
 export const entityStatus = pgEnum('entity_status', ['active', 'inactive']);

@@ -54,6 +54,14 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
+    label: 'Salud',
+    items: [
+      { label: 'Afiliados', href: '/admin/afiliados', resource: 'afiliados' },
+      { label: 'Novedades de afiliados', href: '/admin/afiliados/novedades', resource: 'afiliados' },
+      { label: 'Parámetros de salud', href: '/admin/parametros-salud', resource: 'parametros-salud' },
+    ],
+  },
+  {
     label: 'Configuración',
     items: [
       { label: 'Banners', href: '/admin/banners', resource: 'banners' },

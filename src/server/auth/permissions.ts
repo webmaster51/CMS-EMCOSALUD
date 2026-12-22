@@ -3,7 +3,7 @@
  * Roles: `superadmin`, `editor`, `document_manager`, `content_manager`.
  * No vive en base de datos: es política de la aplicación.
  */
-export type Role = 'superadmin' | 'editor' | 'document_manager' | 'content_manager';
+export type Role = 'superadmin' | 'editor' | 'document_manager' | 'content_manager' | 'afiliados_manager';
 
 export const RESOURCES = [
   'dashboard',
@@ -21,6 +21,9 @@ export const RESOURCES = [
   'usuarios',
   'configuracion',
   'auditoria',
+  'afiliados',
+  'parametros-salud',
+  'afiliados-importar',
 ] as const;
 export type Resource = (typeof RESOURCES)[number];
 
@@ -33,6 +36,7 @@ const SUPERADMIN_ONLY: ReadonlySet<Resource> = new Set([
   'usuarios',
   'configuracion',
   'auditoria',
+  'parametros-salud',
 ]);
 
 /** Recursos de contenido que el editor gestiona por completo. */
@@ -67,7 +71,17 @@ const DOCUMENT_MANAGER_RESOURCES: ReadonlySet<Resource> = new Set([
   'certificados',
   'estados-financieros',
   'multimedia',
+  'afiliados',
+  'afiliados-importar',
 ]);
+
+/** Recursos específicos para el Gestor de Afiliados (Afiliados Manager). */
+const AFILIADOS_MANAGER_RESOURCES: ReadonlySet<Resource> = new Set([
+  'afiliados',
+  'afiliados-importar',
+]);
+
+
 
 export function can(role: Role, resource: Resource, _action: Action = 'view'): boolean {
   if (role === 'superadmin') return true;
@@ -85,6 +99,11 @@ export function can(role: Role, resource: Resource, _action: Action = 'view'): b
   if (role === 'document_manager') {
     if (SUPERADMIN_ONLY.has(resource)) return false;
     return DOCUMENT_MANAGER_RESOURCES.has(resource);
+  }
+
+  if (role === 'afiliados_manager') {
+    if (SUPERADMIN_ONLY.has(resource)) return false;
+    return AFILIADOS_MANAGER_RESOURCES.has(resource);
   }
 
   return false;
